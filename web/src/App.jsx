@@ -278,10 +278,10 @@ function Stats({ games, activeGame, activeGameId, setSelectedGame, now }) {
 
 function Credits() {
   const members = [
-    ['Chikawa (Boeing)', 'System Architect & Team Lead', 'สถาปัตยกรรม ระบบรวม และการทดสอบ', 'ChiikawaModerDesign.webp', 'Chiikawa'],
-    ['Usagi (Ice)', 'Embedded Developer', 'STM32 และการทำงานของเครื่อง', 'UsagiModernDesign.webp', 'Usagi'],
-    ['Rakku (Ou)', 'UI/UX & Web', 'ออกแบบและพัฒนาเว็บแดชบอร์ด', 'RakkoModernDesign.webp', 'Rakko'],
-    ['Furuhonya (Pinn)', 'Connectivity & Cloud', 'ESP32 การเชื่อมต่อ และ Firebase', 'FuruhonyaModernDesign.webp', 'Furuhonya'],
+    ['Chiikawa - Sornchon Srichoonim (Boeing)', 'System Architect & Team Lead', 'สถาปัตยกรรม ระบบรวม และการทดสอบ', 'ChiikawaModerDesign.webp', 'Chiikawa'],
+    ['Usagi - Pacharakamon Wattanasiri (Ice)', 'Embedded Developer', 'STM32 และการทำงานของเครื่อง', 'UsagiModernDesign.webp', 'Usagi'],
+    ['Rakku - Rahut Nopnirapath (Ooh)', 'UI/UX & Web', 'ออกแบบและพัฒนาเว็บแดชบอร์ด', 'RakkoModernDesign.webp', 'Rakko'],
+    ['Furuhonya - Pinnaraya Kantakanith (Pinn)', 'Connectivity & Cloud', 'ESP32 การเชื่อมต่อ และ Firebase', 'FuruhonyaModernDesign.webp', 'Furuhonya'],
   ];
   return <>
     <PageHeading kicker="OUR TEAM" title="Credits" description="ทีมผู้พัฒนา Board Game Turn Timer" />
