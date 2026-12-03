@@ -76,33 +76,9 @@ END,9f03c2aa,1,USER
 
 มี Nucleo อย่างเดียวแต่ไม่มี KY-040/KY-004: ยังทดสอบ encoder และปุ่มตามแผนจริงไม่ได้ ปุ่มบนบอร์ดไม่ใช่อินพุตเหล่านั้นโดยอัตโนมัติ ต้องให้ EMB ออกแบบ firmware สำหรับทดสอบปุ่มบนบอร์ดแยกต่างหาก ห้ามสมมติว่ากดแล้วทำงาน หรืออ้างว่าผ่านการทดสอบอุปกรณ์ครบ
 
-## 5. ทดสอบผ่าน Firebase โดยไม่ใช้ฮาร์ดแวร์
+## 5. ตั้งค่าและทดสอบ Firebase
 
-ต้องใช้ Firebase project สำหรับทีมและอินเทอร์เน็ต ประสานกับ NET ก่อนใช้ฐานข้อมูลเดียวกัน:
-
-1. สร้าง Realtime Database และเปิด **Authentication → Sign-in method → Anonymous**
-2. ให้ NET ติดตั้ง rules จาก [`firebase/database.rules.json`](../firebase/database.rules.json) ลง database ที่ใช้ทดสอบ rules นี้อนุญาตให้ผู้ใช้ที่ลงชื่อเข้าใช้แบบ anonymous อ่านและเขียนข้อมูลได้ จึงเหมาะกับการพัฒนา ไม่ใช่ระบบ production ที่เปิดให้คนทั่วไป
-3. ลงทะเบียน Web app ใน Firebase Console แล้วคัดลอก `.env.example` เป็น `.env.local`:
-
-   ```powershell
-   Copy-Item .env.example .env.local
-   ```
-
-   กรอกค่าจาก Web app config รวมถึง Realtime Database URL จริงใน `.env.local` อย่า commit ไฟล์นี้ จากนั้น **หยุดและเริ่ม `npm run dev` ใหม่** เพื่อโหลดค่า
-4. เลือก **ปกติ · Firebase** บนหน้าเว็บ ถ้ามีข้อผิดพลาดให้อ่านข้อความบนหน้าเว็บ ตรวจ config, Anonymous Auth และ rules
-5. เปิด PowerShell อีกหน้าต่างที่ repository root และรันเครื่องจำลอง (ใช้ URL และ Web API key ของ project เดียวกัน):
-
-   ```powershell
-   python tools\fake_device.py --firebase "https://YOUR-DATABASE-URL" --api-key "YOUR-WEB-API-KEY"
-   ```
-
-   ตัวจำลองนี้เขียนข้อมูลจริงลง Firebase โปรดใช้ project ทดสอบ ไม่วางค่าจริงใน repo หรือแชร์ credential โดยไม่จำเป็น
-6. กลับไปเว็บ ตรวจว่าเครื่องออนไลน์ ตั้งค่าและบันทึก รอให้สถานะเป็น READY แล้วกดเริ่มเกม บนหน้าต่างจำลองพิมพ์ `n` แล้ว Enter เพื่อจบเทิร์น พิมพ์ `e` เพื่อจบเกม หรือ `q` เพื่อหยุดตัวจำลอง
-7. ทดสอบ Pause/Resume จากเว็บและดูว่าสถานะบนตัวจำลองเปลี่ยน ทดสอบ Stats แล้วหยุดตัวจำลอง: หลังไม่มีข้อมูลใหม่เกิน 5 วินาทีเว็บควรแสดงออฟไลน์
-
-ถ้าต้องการเกมเล่นอัตโนมัติ ใช้ `--auto` เพิ่ม แต่โหมดนี้เริ่มเกมเองและไม่มีการรับปุ่มจาก stdin; ไม่ควรใช้ `--speed` เมื่อทดสอบความเที่ยงตรงของนาฬิกาบนเว็บ เพราะเวลาจำลองจะเดินเร็วกว่าเวลาจริง
-
-Firebase เก็บคำสั่งไว้ช่องเดียว: เว็บจะไม่เขียนทับคำสั่งที่ยังรออยู่ การส่งสำเร็จหมายถึงบันทึกลง database แล้วเท่านั้น ไม่ใช่การยืนยันว่า STM32 ทำคำสั่งสำเร็จ ให้ตรวจสถานะที่เปลี่ยนตาม
+ดู [คู่มือ Firebase แบบละเอียด](FIREBASE_SETUP.md) สำหรับการสร้าง project, ตั้งค่า Realtime Database และ Anonymous Auth, เชื่อมเว็บ และทดสอบด้วย `fake_device.py` โดยไม่ต้องมี ESP32
 
 ## 6. เมื่อได้อุปกรณ์ครบ
 
@@ -117,6 +93,8 @@ npm test
 npm run build
 npm run preview
 ```
+
+โค้ดเว็บอยู่ใน `web/src` และไฟล์ทดสอบอยู่ใน `web/tests` โดย `npm test` จะรันไฟล์ `.test.js` ในโฟลเดอร์ทดสอบ
 
 `dist` เป็นผล build สำหรับ static hosting หากทีมใช้ Firebase Hosting ให้ติดตั้ง Firebase CLI แล้วรันจาก repository root:
 
