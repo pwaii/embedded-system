@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatTime, statsForGame, timerTone, validateConfig } from './game.js';
+import { formatTime, statsForGame, timerTone, validateConfig } from '../src/game.js';
 
 test('timer thresholds and overtime match the device contract', () => {
   assert.equal(timerTone('RUN', 6001, 20), 'good');

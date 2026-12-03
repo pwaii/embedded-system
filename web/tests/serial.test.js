@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { connectSerial, createSerialReceiver, parseSerialLine } from './serial.js';
+import { connectSerial, createSerialReceiver, parseSerialLine } from '../src/serial.js';
 
 test('parse board snapshots with strict ranges and field count', () => {
   const { status } = parseSerialLine('STATE,1a2b3c4d,RUN,4,60,7,3,-2100');

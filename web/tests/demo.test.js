@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { connectDemo } from './demo.js';
+import { connectDemo } from '../src/demo.js';
 
 test('demo configures, records turns, pauses and ends a game', async () => {
   const data = {};
