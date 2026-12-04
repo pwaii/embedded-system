@@ -9,7 +9,7 @@
 ระบบจริง:  เว็บ ↔ Firebase ↔ ESP32 ↔ STM32 ↔ ปุ่ม/encoder
 ```
 
-Firebase ในงานนี้เก็บสถานะและประวัติเกม และเป็นตัวกลางส่งค่าตั้ง/คำสั่ง เว็บคำนวณสถิติจากประวัติ ส่วน STM32 เป็นเจ้าของตรรกะเกมจริง ดูรายละเอียดข้อมูลที่ [Cloud Contract](../docs/cloud.md)
+Firebase ในงานนี้เก็บสถานะและประวัติเกม เว็บคำนวณสถิติจากประวัติ และส่งค่าตั้ง/คำสั่งผ่าน Firebase และ ESP32 ไปยัง STM32 ซึ่งเป็นเจ้าของตรรกะเกมจริง ตาม [Cloud Contract](../docs/cloud.md) คำสั่งจบเทิร์น `NEXT` เป็น v1.1 draft และต้องให้ทีม firmware รองรับ
 
 เตรียม:
 
@@ -98,11 +98,11 @@ VITE_FIREBASE_APP_ID=YOUR_WEB_APP_ID
 npm run dev
 ```
 
-เปิด URL ที่ Terminal แสดง เช่น `http://localhost:5173` แล้วเลือก **ปกติ · Firebase** ถ้าเพิ่งแก้ `.env.local` ขณะ Vite ทำงานอยู่ ให้กด `Ctrl+C` แล้ว `npm run dev` ใหม่
+เปิด URL ที่ Terminal แสดง เช่น `http://localhost:5173` แล้วเลือก **Normal · Firebase** ถ้าเพิ่งแก้ `.env.local` ขณะ Vite ทำงานอยู่ ให้กด `Ctrl+C` แล้ว `npm run dev` ใหม่
 
 `.env.local` อยู่ใน `.gitignore` อย่า commit หรือส่งไฟล์นี้ให้คนอื่นโดยไม่จำเป็น ค่า `VITE_...` จะถูกฝังใน JavaScript ที่ส่งถึง browser จึง **ไม่ใช่ที่เก็บความลับ** Firebase Web API key ใช้ระบุ project ไม่ใช่รหัสผ่าน; ความปลอดภัยต้องพึ่ง Authentication และ Rules อย่าใส่ service-account private key, รหัสผ่าน Wi-Fi หรือ token ในไฟล์นี้
 
-**เครื่องออฟไลน์ตอนนี้อาจเป็นปกติ:** เว็บเชื่อม Firebase ได้แต่ยังไม่มีเครื่องหรือเครื่องจำลองส่ง `/device/status` จึงยังไม่แสดงออนไลน์ ขั้นต่อไปจะสร้างข้อมูลทดสอบ
+**Device offline ตอนนี้อาจเป็นปกติ:** เว็บเชื่อม Firebase ได้แต่ยังไม่มีเครื่องหรือเครื่องจำลองส่ง `/device/status` จึงยังไม่แสดงออนไลน์ ขั้นต่อไปจะสร้างข้อมูลทดสอบ
 
 ## 7. ทดสอบโดยไม่ใช้บอร์ดและ ESP32
 
@@ -116,31 +116,34 @@ python tools\fake_device.py --firebase "https://YOUR_ACTUAL_DATABASE_URL" --api-
 
 ทำตามลำดับ:
 
-1. หน้า **Game** ของเว็บเลือก **ปกติ · Firebase** และรอ **เครื่องออนไลน์** โดยปกติตัวจำลองส่งสถานะทุก 1 วินาที
-2. ในส่วนตั้งค่า เลือก 2 คน ใส่ชื่อทั้งสอง ตั้งเวลา 20 วินาที แล้วกด **บันทึกการตั้งค่า**
-3. รอจนสถานะเป็น **พร้อมเริ่มเกม / READY**: เว็บเขียน `/device/config` แล้วตัวจำลองอ่านไปประมวลผล ไม่ใช่ว่าการบันทึกหมายถึงเครื่องรับค่าทันที
-4. กด **เริ่มเกม** รอให้สถานะเป็น RUN และเวลาเริ่มลด กด **หยุดชั่วคราว** ตรวจว่าเวลาไม่ลด แล้วกด **เล่นต่อ**
-5. กลับไป Terminal ของ `fake_device.py` พิมพ์ `n` แล้วกด Enter เพื่อจำลองปุ่มจบเทิร์น ตรวจชื่อผู้เล่นเปลี่ยนและมีข้อความ `TURN,...` ใน Terminal กด `n` ซ้ำได้เพื่อเพิ่มข้อมูล
-6. พิมพ์ `e` แล้ว Enter เพื่อจบเกม เลือกหน้า **Stats** ตรวจกราฟและจำนวนเทิร์น
-7. พิมพ์ `q` แล้ว Enter เพื่อหยุดเครื่องจำลอง หลังไม่มีสถานะใหม่เกิน 5 วินาที เว็บควรแสดง **เครื่องออฟไลน์** หยุดเว็บด้วย `Ctrl+C` ใน Terminal แรกเมื่อเสร็จ
+1. หน้า **Game** ของเว็บเลือก **Normal · Firebase** และรอ **Device online** โดยปกติตัวจำลองส่งสถานะทุก 1 วินาที
+2. ในเว็บตั้งค่า 2 คน ใส่ชื่อ ตั้งเวลา 20 วินาที แล้วกด **Save settings** รอให้เครื่องแสดง **Ready to start** และค่าตรงกันก่อนเริ่ม
+3. กด **Start game** ตรวจว่าเวลาลดลง กด **Pause** ตรวจว่าเวลาหยุด แล้วกด **Resume**
+4. กด **End turn** ตรวจผู้เล่นเปลี่ยนและมี `CMD,NEXT`, `TURN,...` ใน Terminal รอให้สถานะเปลี่ยนก่อนกดอีกครั้ง
+5. กด **End game** ตรวจว่าเวลาหยุดและสถานะแสดง **Game over** แล้วดู **Stats** ตัวจำลองยังส่ง `STATE` ทุกวินาทีเพื่อบอกว่าเครื่องออนไลน์ แต่ค่าเวลาต้องคงเดิม เวลาสามารถติดลบเป็น overtime ระหว่างเกมก่อนจบเทิร์นได้
+6. พิมพ์ `q` แล้ว Enter เพื่อหยุดเครื่องจำลอง หลังไม่มีสถานะใหม่เกิน 5 วินาที เว็บควรแสดง **Device offline** หยุดเว็บด้วย `Ctrl+C` ใน Terminal แรกเมื่อเสร็จ
+
+ตัวจำลองจะอ่าน `/device/config` ที่มีอยู่ใน database เมื่อเริ่มทำงาน หากเคยเปิดตัวจำลองก่อนแก้โค้ดต้องหยุดแล้วเริ่มใหม่ การทดสอบนี้เขียนฐานข้อมูลจริง จึงต้องใช้ project ทดสอบและไม่แก้หรือลบข้อมูลร่วมโดยไม่ประสานทีม
 
 ตรวจข้อมูลใน Console ได้ที่ **Realtime Database → Data**:
 
 | ตำแหน่ง | สิ่งที่คาดว่าจะเห็น |
 | --- | --- |
-| `/device/config` | จำนวนผู้เล่น เวลาต่อเทิร์น และชื่อที่บันทึกจากเว็บ |
+| `/device/config` | ค่าตั้งที่บันทึกจากเว็บ |
 | `/device/status` | สถานะ ผู้เล่น และเวลาที่ตัวจำลองส่งล่าสุด |
-| `/device/command` | คำสั่งจากเว็บ อาจเห็นเพียงชั่วครู่ เพราะตัวจำลองอ่านแล้วลบ |
+| `/device/command` | คำสั่งจากเว็บที่รอเครื่องอ่าน; เครื่องลบหลังรับไปส่งต่อ |
 | `/games/{game_id}/turns` | ข้อมูล `t001`, `t002` ฯลฯ หลังจบเทิร์น |
 
 ถ้าต้องการให้เล่นเอง ใส่ `--auto` ต่อท้ายคำสั่ง แต่โหมดนี้เริ่มเกมเองและไม่รับ `n`/`e` จาก stdin เมื่อใช้ `--firebase` ให้หยุดด้วย `Ctrl+C` ไม่ควรใช้ `--speed` ตอนตรวจความเที่ยงตรงของเวลาบนเว็บ เพราะเวลาจำลองจะเดินเร็วกว่าจริง
 
-คำสั่งใช้ช่อง `/device/command` เดียว เว็บจะไม่เขียนทับคำสั่งที่รออยู่ การส่งสำเร็จแปลว่า **เขียนลง Firebase แล้ว** ไม่ใช่ยืนยันว่าบอร์ดทำสำเร็จ ให้รอสถานะเปลี่ยนจริง เครื่องจำลองไม่ใช่หลักฐานว่า firmware หรือ hardware ทำงานแล้ว
+เครื่องจำลองไม่ใช่หลักฐานว่า firmware หรือ hardware ทำงานแล้ว Rules ใน repo ยังอนุญาตให้ anonymous client เขียนข้อมูลและส่งคำสั่งได้ ต้องประสานทีมเรื่องความปลอดภัยและ contract
+
+หากเคย publish rules ก่อนเพิ่ม `NEXT` ต้องเปิด **Realtime Database → Rules** ของ project ทดสอบที่ยืนยันกับทีมแล้ว คัดลอก rules ใหม่จากไฟล์ใน repo และกด **Publish** การแก้ไฟล์ในเครื่องไม่อัปเดต Firebase อัตโนมัติ และการ publish มีผลต่อทุก client ของ database นั้น
 
 ## 8. เชื่อมกับทีมและเผยแพร่เว็บเมื่อพร้อม
 
 - **WEB + NET:** ยืนยัน project ID, Database URL, rules และโครงสร้าง `/device` กับ `/games` เดียวกันตาม [Cloud Contract](../docs/cloud.md) อย่าเปิดเครื่องจำลองและ ESP32 เขียน `/device/status` พร้อมกันใน database เดียว
-- **EMB + NET:** STM32 ส่ง `STATE`, `START`, `TURN`, `END` ผ่าน USART1 ให้ ESP32 ตาม [Protocol](../docs/protocol.md); ESP32 เป็นผู้แปลงและเขียนลง Firebase รวมถึงรับ `/device/config` และ `/device/command` ส่งกลับ STM32
+- **EMB + NET:** STM32 ส่ง `STATE`, `START`, `TURN`, `END` ผ่าน USART1 ให้ ESP32 ตาม [Protocol](../docs/protocol.md); ESP32 รับ `/device/config` และ `/device/command` ส่งกลับ STM32 ทั้งสองฝ่ายต้องเพิ่ม `CMD,NEXT` ตาม v1.1 draft แล้วทดสอบร่วมกัน repository ยังไม่มี firmware จริง
 - **WEB:** ไม่ต้องแก้เว็บใหม่เมื่อเปลี่ยนจากตัวจำลองเป็น ESP32 หากทีมส่งข้อมูลตรง contract แต่ต้องทดสอบ end-to-end กับของจริงอีกครั้ง
 
 **เผยแพร่ Firebase Hosting เป็นทางเลือก** ทำเฉพาะเมื่อทีมอนุญาต เพราะคำสั่ง deploy ทำให้เว็บเข้าถึงได้จริง:
@@ -161,14 +164,15 @@ python tools\fake_device.py --firebase "https://YOUR_ACTUAL_DATABASE_URL" --api-
 
 | อาการ | ตรวจสอบ |
 | --- | --- |
-| `ยังตั้งค่า Firebase ไม่ครบ` | `.env.local` อยู่ใน `web` และใส่ค่าจริงครบทั้ง 5 ตัว ไม่เหลือ `<...>` หรือ `AIza...`; restart Vite |
+| `Firebase configuration is incomplete.` | `.env.local` อยู่ใน `web` และใส่ค่าจริงครบทั้ง 5 ตัว ไม่เหลือ `<...>` หรือ `AIza...`; restart Vite |
 | `auth/operation-not-allowed` | เปิด Anonymous provider ใน **Authentication → Sign-in method** ของ project เดียวกัน |
 | `auth/invalid-api-key` หรือ key ใช้ไม่ได้ | ตรวจ Web `apiKey` และ project; ตรวจข้อจำกัด API key หากทีมตั้งไว้ โดยเฉพาะเมื่อเรียก Auth REST ผ่าน Python |
 | `Permission denied` / `PERMISSION_DENIED` | ตรวจ Anonymous Auth, project และ Realtime Database URL; ตรวจว่า publish rules จากไฟล์ของทีมไปยัง database ที่ใช้อยู่แล้ว |
 | `firebase write failed` / `firebase poll failed` | อ่าน error ใน Terminal ตรวจอินเทอร์เน็ต, URL, API key, Authentication และ Rules ตัวจำลองยังอาจพิมพ์ `STM>` แม้เขียน cloud ไม่สำเร็จ |
 | เว็บเชื่อม Firebase แต่บอร์ดออฟไลน์ | เปิดเครื่องจำลองหรือ ESP32 ให้ส่ง `STATE` ไป database เดียวกัน ตรวจ `/device/status/updated_at`; เว็บถือว่าออฟไลน์หลังข้อมูลเก่ากว่า 5 วินาที |
-| บันทึกค่าหรือส่งคำสั่งแล้วเครื่องไม่เปลี่ยน | ตรวจว่าเครื่อง/ตัวจำลองออนไลน์และอยู่ในสถานะที่รับคำสั่งได้ ดู Terminal และ `/device/config`, `/device/command`, `/device/status`; ห้ามถือว่าการเขียน database คือ ACK จาก STM32 |
+| กดปุ่มบนเครื่องแล้วเว็บไม่เปลี่ยน | ตรวจ firmware และ ESP32 ว่าส่ง `STATE` ไป database เดียวกัน และตรวจ `/device/status`; หากใช้ตัวจำลองให้ตรวจ Terminal |
 | ปุ่มควบคุมค้างเพราะมีคำสั่งรอ | ตรวจว่า ESP32/ตัวจำลองกำลังฟัง database เดียวกัน ก่อนจัดการข้อมูลค้างให้ประสานทีม; อย่าลบหรือแก้ข้อมูลร่วมโดยไม่ตรวจผลกระทบ |
+| จบเทิร์นไม่ทำงาน / Permission denied เมื่อกด | ตรวจว่า publish rules ใหม่แล้ว เริ่มตัวจำลองใหม่ หรือ firmware ทั้งสองฝั่งรองรับ `NEXT`; ดูสถานะเทิร์นก่อนส่งซ้ำ เพราะคำสั่งจบเทิร์นซ้ำอาจข้ามผู้เล่น |
 | `python` หรือ `firebase` ไม่รู้จักคำสั่ง | ติดตั้ง Python / Firebase CLI ตามขั้นตอนที่เกี่ยวข้อง แล้วเปิด Terminal ใหม่; ลอง `py` แทน `python` บน Windows |
 
 เอกสารอ้างอิง: [Firebase Web setup](https://firebase.google.com/docs/web/setup), [Realtime Database](https://firebase.google.com/docs/database/web/start), [Anonymous Auth](https://firebase.google.com/docs/auth/web/anonymous-auth)

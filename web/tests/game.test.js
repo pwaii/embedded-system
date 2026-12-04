@@ -28,7 +28,7 @@ test('statistics handle missing turns, array names and overtime', () => {
 test('configuration obeys the cloud and protocol ranges', () => {
   const valid = { players: 2, limit_s: 20, names: { 1: 'A', 2: 'B' } };
   assert.equal(validateConfig(valid), '');
-  assert.notEqual(validateConfig({ ...valid, limit_s: 21 }), '');
+  assert.equal(validateConfig({ ...valid, limit_s: 21 }), 'The time limit must be 10–300 seconds in increments of 5 seconds.');
   assert.notEqual(validateConfig({ ...valid, players: 7 }), '');
   assert.notEqual(validateConfig({ ...valid, names: { 1: ' ', 2: 'B' } }), '');
   assert.notEqual(validateConfig({ ...valid, names: { 1: 'x'.repeat(17), 2: 'B' } }), '');

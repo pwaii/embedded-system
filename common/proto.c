@@ -1,4 +1,4 @@
-/* proto.c — reference implementation of docs/protocol.md v1.0 */
+/* proto.c — reference implementation of docs/protocol.md v1.1 draft */
 #include "proto.h"
 
 #include <stdio.h>
@@ -12,7 +12,7 @@ static const char *const TYPE_NAMES[] = {
     "?", "HELLO", "STATE", "START", "TURN", "END", "CFG", "CMD", "WIFI", "ACK", "ERR"
 };
 static const char *const STATE_NAMES[] = { "SETUP", "READY", "RUN", "PAUSE", "OVER" };
-static const char *const CMD_NAMES[]   = { "START", "PAUSE", "RESUME", "END", "RESET" };
+static const char *const CMD_NAMES[]   = { "START", "PAUSE", "RESUME", "END", "RESET", "NEXT" };
 static const char *const ERR_NAMES[]   = { "PARSE", "RANGE", "BUSY", "UNKNOWN" };
 static const char *const END_NAMES[]   = { "USER", "RESET" };
 

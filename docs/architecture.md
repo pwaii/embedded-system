@@ -50,7 +50,7 @@ Consequences:
 - **The box is fully playable with no WiFi.** Cloud is an enhancement, never a dependency.
 - **Raw data goes up, statistics are computed on the web.** We store each turn's `duration_ms` and
   `overtime_ms`; averages, medians, titles etc. are derived. Changing a stat never needs a re-flash.
-- **Every message and every DB write is idempotent.** Duplicates and replays are harmless (see §6).
+- **Turn records are idempotent.** Commands such as `NEXT` are not; do not blindly retry them (see §6).
 
 ## 3. Data flow
 
@@ -98,7 +98,7 @@ stateDiagram-v2
     READY --> SETUP : rotate (edit by hand)
     READY --> READY : CFG accepted
     READY --> RUN : SW / CMD,START
-    RUN --> RUN : KY-004 short = end turn (emit TURN)
+    RUN --> RUN : KY-004 short / CMD,NEXT = end turn (emit TURN)
     RUN --> PAUSE : SW / CMD,PAUSE
     PAUSE --> RUN : SW / CMD,RESUME
     RUN --> OVER : KY-004 long ≥ 2 s / CMD,END
@@ -122,6 +122,8 @@ Rules:
 3. **Turn-end lockout:** ignore KY-004 presses for 300 ms after a turn ends (stops double-skips).
 4. **Encoder rotation is ignored** in `RUN`, `PAUSE`, `OVER`.
 5. `CFG` is accepted only in `SETUP`, `READY`, `OVER`; otherwise reply `ERR,CFG,BUSY`.
+6. `CMD,NEXT` is accepted only in `RUN`; it emits the current `TURN`, advances the player and turn,
+   resets the timer, and sends `STATE`. This is a v1.1 draft change that both firmware teams must implement.
 
 ### Turn timing model (all in `HAL_GetTick()` ms, unsigned subtraction)
 

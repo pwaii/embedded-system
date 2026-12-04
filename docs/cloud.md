@@ -1,4 +1,4 @@
-# Cloud Contract — Firebase Realtime Database v1.0
+# Cloud Contract — Firebase Realtime Database v1.1 draft
 
 Contract between the ESP32 bridge (NET) and the web dashboard (WEB). Rules file:
 [`firebase/database.rules.json`](../firebase/database.rules.json).
@@ -24,7 +24,7 @@ Contract between the ESP32 bridge (NET) and the web dashboard (WEB). Rules file:
       names        { "1": "Usagi", "2": "Furuhonya", "3": "Rakku", "4": "Chikawa" }
       updated_at   {".sv":"timestamp"}
   /command                    ← WEB writes, ESP32 forwards as CMD then DELETES the node
-      cmd          "START" | "PAUSE" | "RESUME" | "END" | "RESET"
+      cmd          "START" | "PAUSE" | "RESUME" | "END" | "RESET" | "NEXT"
       ts           {".sv":"timestamp"}
 
 /games/{game_id}              ← key = game_id from STM32 (8 hex chars)
@@ -70,6 +70,11 @@ All writes except `STATE` go through the **outbox** (queued when offline, flushe
   shapes defensively anyway.
 - **Turn key = `turn_no`, not `push()`:** retransmitted turns overwrite themselves instead of duplicating.
 - **Commands are deleted after forwarding:** otherwise a rebooting ESP32 replays the last command.
+- **`NEXT` (v1.1 draft):** forward `CMD,NEXT` to STM32, which accepts it only in `RUN`. The rules,
+  bridge and STM32 firmware all need to support it. The web uses a transaction to avoid replacing an
+  existing command; deletion or a successful write does not prove that the STM32 executed it. `NEXT`
+  is not idempotent: check the resulting turn before retrying. This single-slot protocol does not
+  guarantee exactly-once delivery.
 
 ## 4. Web rules of thumb
 
@@ -81,7 +86,7 @@ All writes except `STATE` go through the **outbox** (queued when offline, flushe
   < 10 % red, < 0 red blinking, PAUSE blue.
 - **Stats** (from `/games/{id}/turns`): per player mean / median / max `duration_ms`, overtime rate
   = turns with `overtime_ms > 0` ÷ turns, total overtime, slowest single turn. Titles:
-  "นักคิดแห่งโต๊ะ" (highest mean), "สายฟ้าแลบ" (lowest mean).
+  "Table Thinker" (highest mean), "Lightning" (lowest mean).
 - Show games without `ended_at` and older than 1 h as "unfinished".
 
 ## 5. Auth

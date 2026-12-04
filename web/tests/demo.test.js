@@ -13,7 +13,7 @@ test('demo configures, records turns, pauses and ends a game', async () => {
     assert.equal(data.status.player, 2);
     await demo.command('PAUSE');
     assert.equal(data.status.state, 'PAUSE');
-    await assert.rejects(demo.command('NEXT'));
+    await assert.rejects(demo.command('NEXT'), /not available in the current state/);
     await demo.command('END');
     assert.equal(data.status.state, 'OVER');
     const game = data.games[data.status.game_id];

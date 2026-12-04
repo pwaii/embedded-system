@@ -49,6 +49,7 @@ int main(void)
     roundtrip("CMD,PAUSE");
     roundtrip("CMD,START");
     roundtrip("CMD,RESET");
+    roundtrip("CMD,NEXT");
     roundtrip("WIFI,1");
     roundtrip("WIFI,0");
 

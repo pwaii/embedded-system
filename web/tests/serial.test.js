@@ -7,7 +7,7 @@ test('parse board snapshots with strict ranges and field count', () => {
   assert.equal(status.remaining_ms, -2100);
   assert.equal(status.player, 3);
   assert.throws(() => parseSerialLine('STATE,-,RUN,4,60,0,0,1000'));
-  assert.throws(() => parseSerialLine('STATE,-,SETUP,4,61,0,0,1000'));
+  assert.throws(() => parseSerialLine('STATE,-,SETUP,4,61,0,0,1000'), /increments of 5 seconds/);
   assert.throws(() => parseSerialLine('STATE,-,SETUP,4,60,0,0,1000,extra'));
 });
 

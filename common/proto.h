@@ -1,5 +1,5 @@
 /*
- * proto.h — STM32 <-> ESP32 line protocol v1.0 (see docs/protocol.md)
+ * proto.h — STM32 <-> ESP32 line protocol v1.1 draft (see docs/protocol.md)
  *
  * Shared by both firmwares. Pure C99, no malloc, no globals, no hardware.
  *   STM32:  add common/ to the CubeIDE include path and compile proto.c.
@@ -17,7 +17,7 @@
 extern "C" {
 #endif
 
-#define PROTO_VERSION    "1.0"
+#define PROTO_VERSION    "1.1"
 #define PROTO_MAX_LINE   64   /* bytes including the trailing '\n' */
 
 typedef enum {
@@ -31,7 +31,7 @@ typedef enum {
 } proto_type_t;
 
 typedef enum { PS_SETUP = 0, PS_READY, PS_RUN, PS_PAUSE, PS_OVER } proto_state_t;
-typedef enum { PC_START = 0, PC_PAUSE, PC_RESUME, PC_END, PC_RESET } proto_cmd_t;
+typedef enum { PC_START = 0, PC_PAUSE, PC_RESUME, PC_END, PC_RESET, PC_NEXT } proto_cmd_t;
 typedef enum { PE_PARSE = 0, PE_RANGE, PE_BUSY, PE_UNKNOWN } proto_err_t;
 typedef enum { PR_USER = 0, PR_RESET } proto_end_reason_t;
 

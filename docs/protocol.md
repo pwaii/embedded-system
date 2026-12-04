@@ -1,7 +1,9 @@
-# STM32 ↔ ESP32 UART Protocol — v1.0
+# STM32 ↔ ESP32 UART Protocol — v1.1 draft
 
 Status: **draft → LOCKED once EMB, NET and LEAD sign off below.** After locking, any change needs a
 PR that bumps the version and updates `common/proto.c` + its tests in the same PR.
+v1.1 proposes `CMD,NEXT` for ending a turn from the web; it is not implemented by existing v1.0
+firmware merely by updating this document or the shared parser. EMB and NET must implement and test it.
 
 Reference implementation: [`common/proto.h`](../common/proto.h) / [`common/proto.c`](../common/proto.c)
 (compiled into both firmwares). Test on a PC with `make -C common test`.
@@ -55,9 +57,14 @@ In SETUP, `STATE` shows the values currently being edited: `STATE,-,SETUP,4,60,0
 | --- | --- | --- | --- |
 | `HELLO,ESP,<fw>` | ESP32 boot | reply `HELLO,STM,...` then immediately send `STATE` | `HELLO,ESP,1.0` |
 | `CFG,<players>,<limit_s>` | `/device/config` changed | accept in SETUP/READY/OVER → READY, `ACK,CFG`; else `ERR,CFG,BUSY` | `CFG,3,90` |
-| `CMD,<cmd>` | web button; cmd = `START` `PAUSE` `RESUME` `END` `RESET` | apply if valid for state → `ACK,CMD`, else `ERR,CMD,BUSY` | `CMD,PAUSE` |
+| `CMD,<cmd>` | web button; cmd = `START` `PAUSE` `RESUME` `END` `RESET` `NEXT` | apply if valid for state → `ACK,CMD`, else `ERR,CMD,BUSY` | `CMD,NEXT` |
 | `WIFI,<0\|1>` | on change **and every 5 s** (heartbeat) | 1 = cloud reachable. No line from ESP32 for 12 s ⇒ treat as bridge down | `WIFI,1` |
 | `ACK,TURN,<turn_no>` | after `TURN` is queued/stored | stop retransmitting that turn | `ACK,TURN,7` |
+
+`NEXT` is accepted only in `RUN`. It ends the current turn just like a short KY-004 press:
+emit `TURN` for the current player, advance the turn and player, reset the turn timer, then emit
+`STATE`. In all other states reply `ERR,CMD,BUSY` without changing the game. A `NEXT` command is
+not idempotent and must not be blindly retried.
 
 ## 6. Reliability rules
 

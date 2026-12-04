@@ -22,7 +22,7 @@
       },
       "command": {
         ".write": "auth != null",
-        ".validate": "!newData.exists() || newData.child('cmd').val().matches(/^(START|PAUSE|RESUME|END|RESET)$/)"
+        ".validate": "!newData.exists() || newData.child('cmd').val().matches(/^(START|PAUSE|RESUME|END|RESET|NEXT)$/)"
       }
     },
     "games": {

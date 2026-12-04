@@ -2,7 +2,7 @@
 """
 fake_device.py — software stand-in for the timer box, so NET and WEB can work before the hardware is ready.
 
-It runs the same state machine as the STM32 (docs/architecture.md §4) and speaks protocol v1.0
+It runs the same state machine as the STM32 (docs/architecture.md §4) and speaks protocol v1.1 draft
 (docs/protocol.md). Pick where the output goes:
 
   --stdout              print protocol lines; type CFG/CMD lines or keys on stdin   (no dependencies)
@@ -29,7 +29,7 @@ import threading
 import time
 import urllib.request
 
-FW = "sim-1.0"
+FW = "sim-1.1"
 STATES = ("SETUP", "READY", "RUN", "PAUSE", "OVER")
 
 
@@ -48,6 +48,7 @@ class Game:
         self.turn_no = self.player = 0
         self.turn_start = self.pause_start = 0
         self.paused_total = 0
+        self.ended_elapsed = 0
         self.last_state_tx = 0
 
     # time in "game ms" (scaled by --speed)
@@ -55,6 +56,8 @@ class Game:
         return int(now_ms() * self.speed)
 
     def elapsed(self):
+        if self.state == "OVER":
+            return self.ended_elapsed
         end = self.pause_start if self.state == "PAUSE" else self.t()
         return end - self.turn_start - self.paused_total
 
@@ -78,8 +81,8 @@ class Game:
         self.turn_start = self.t()
         self.paused_total = 0
 
-    def _emit_turn(self):
-        d = max(0, self.elapsed())
+    def _emit_turn(self, elapsed=None):
+        d = max(0, self.elapsed() if elapsed is None else elapsed)
         o = max(0, d - self.limit_s * 1000)
         self.emit(f"TURN,{self.game_id},{self.turn_no},{self.player},{d},{o}")
 
@@ -127,16 +130,11 @@ class Game:
     def end_game(self):
         if self.state not in ("RUN", "PAUSE"):
             return False
-        if self.state == "PAUSE":
-            self.resume_silently()
-        self._emit_turn()
+        self.ended_elapsed = self.elapsed()
+        self._emit_turn(self.ended_elapsed)
         self.emit(f"END,{self.game_id},{self.turn_no},USER")
         self.set_state("OVER")
         return True
-
-    def resume_silently(self):
-        self.paused_total += self.t() - self.pause_start
-        self.state = "RUN"
 
     def reset(self):
         if self.state in ("RUN", "PAUSE"):
@@ -179,13 +177,13 @@ class Game:
             self.cfg(p, l)
         elif kind == "CMD":
             fn = {"START": self.start, "PAUSE": self.pause, "RESUME": self.resume,
-                  "END": self.end_game, "RESET": self.reset}.get(f[1] if len(f) > 1 else "")
+                  "END": self.end_game, "RESET": self.reset, "NEXT": self.end_turn}.get(f[1] if len(f) > 1 else "")
             if fn is None:
                 return self.emit("ERR,CMD,RANGE")
             # decide validity first so ACK precedes the state change, like the firmware
             valid = {"START": self.state in ("SETUP", "READY"), "PAUSE": self.state == "RUN",
                      "RESUME": self.state == "PAUSE", "END": self.state in ("RUN", "PAUSE"),
-                     "RESET": True}[f[1]]
+                     "RESET": True, "NEXT": self.state == "RUN"}[f[1]]
             if not valid:
                 return self.emit("ERR,CMD,BUSY")
             self.emit("ACK,CMD")

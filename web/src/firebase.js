@@ -12,7 +12,7 @@ const config = {
 
 export async function connectFirebase(onData, onError) {
   if (Object.values(config).some((value) => !value || value.includes('<') || value === 'AIza...')) {
-    throw new Error('ยังตั้งค่า Firebase ไม่ครบ ตรวจสอบไฟล์ web/.env.local แล้วเริ่มเซิร์ฟเวอร์ใหม่');
+    throw new Error('Firebase configuration is incomplete. Check web/.env.local and restart the server.');
   }
   const app = initializeApp(config);
   await signInAnonymously(getAuth(app));
@@ -32,7 +32,7 @@ export async function connectFirebase(onData, onError) {
       const result = await runTransaction(ref(db, 'device/command'), (current) => (
         current === null ? { cmd, ts: serverTimestamp() } : undefined
       ));
-      if (!result.committed) throw new Error('มีคำสั่งก่อนหน้ารอเครื่องรับอยู่ กรุณาลองอีกครั้ง');
+      if (!result.committed) throw new Error('A previous command is waiting for the device. Please try again.');
     },
   };
 }

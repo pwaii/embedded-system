@@ -46,11 +46,11 @@ export function statsForGame(game) {
 }
 
 export function validateConfig(config) {
-  if (!Number.isInteger(config.players) || config.players < 2 || config.players > 6) return 'จำนวนผู้เล่นต้องอยู่ระหว่าง 2–6 คน';
-  if (!Number.isInteger(config.limit_s) || config.limit_s < 10 || config.limit_s > 300 || config.limit_s % 5 !== 0) return 'เวลาต้องอยู่ระหว่าง 10–300 วินาที และเพิ่มทีละ 5 วินาที';
+  if (!Number.isInteger(config.players) || config.players < 2 || config.players > 6) return 'The number of players must be between 2 and 6.';
+  if (!Number.isInteger(config.limit_s) || config.limit_s < 10 || config.limit_s > 300 || config.limit_s % 5 !== 0) return 'The time limit must be 10–300 seconds in increments of 5 seconds.';
   for (let i = 1; i <= config.players; i += 1) {
     const name = config.names?.[i]?.trim();
-    if (!name || name.length > 16) return `ชื่อผู้เล่น ${i} ต้องมีความยาว 1–16 ตัวอักษร`;
+    if (!name || name.length > 16) return `Player ${i}'s name must be 1–16 characters long.`;
   }
   return '';
 }

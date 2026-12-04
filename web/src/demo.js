@@ -54,7 +54,7 @@ export function connectDemo(onData) {
       elapsed = 0;
       status = { ...status, game_id: null, state: 'SETUP', turn_no: 0, player: 0, remaining_ms: config.limit_s * 1000 };
     } else {
-      throw new Error('คำสั่งนี้ใช้ไม่ได้ในสถานะปัจจุบัน');
+      throw new Error('This command is not available in the current state.');
     }
     publish();
   }
@@ -66,7 +66,7 @@ export function connectDemo(onData) {
   return {
     close: () => clearInterval(interval),
     saveConfig: async (value) => {
-      if (!['SETUP', 'READY', 'OVER'].includes(status.state)) throw new Error('ตั้งค่าไม่ได้ระหว่างเกม กรุณาจบหรือรีเซ็ตเกมก่อน');
+      if (!['SETUP', 'READY', 'OVER'].includes(status.state)) throw new Error('Settings cannot be changed during a game. End or reset the game first.');
       config = structuredClone(value);
       status = { ...status, game_id: null, state: 'READY', players: config.players, limit_s: config.limit_s, turn_no: 0, player: 0, remaining_ms: config.limit_s * 1000 };
       onData('config', config);
