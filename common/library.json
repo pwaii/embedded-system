@@ -1,0 +1,11 @@
+{
+  "name": "proto",
+  "version": "1.1.0",
+  "description": "Shared STM32 <-> ESP32 line protocol (docs/protocol.md). Used by esp32/ via lib_deps = symlink://../common",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": {
+    "srcFilter": ["-<*>", "+<proto.c>"],
+    "includeDir": "."
+  }
+}

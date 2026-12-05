@@ -22,3 +22,8 @@ web/.firebase/
 common/test_proto
 __pycache__/
 .DS_Store
+
+# esp32 host unit tests
+esp32/test_host/test_bridge
+esp32/test_host/test_bridge.exe
+esp32/test_host/*.o
