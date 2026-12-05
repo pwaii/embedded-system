@@ -80,6 +80,7 @@ ESP32-S3 ทำหน้าที่เป็น **สะพาน (bridge)** �
 | --- | --- | --- |
 | Unit test ฝั่ง PC | `esp32/test_host`: ตรวจว่าทุกข้อความแปลงเป็น path/JSON ตรง cloud.md, outbox เรียงลำดับถูก, ทิ้งรายการเก่าสุดเมื่อคิวเต็ม | ผ่าน 63/63 |
 | Build firmware | `pio run` (ESP32-S3, Arduino) | ผ่าน, RAM 28% Flash 27.5% |
+| Firebase + security rules | ใช้ `tools/fake_device.py --firebase ... --auto` เขียนข้อมูลรูปแบบเดียวกับ ESP32 ขึ้น project `embbed-turntable` แล้วอ่านกลับ และลองอ่านแบบไม่ sign-in | ผ่าน: `/device/status` อัปเดตทุก 1 วินาที, `turns/t001…t008` ขึ้นครบและเรียงถูก, อ่านโดยไม่ sign-in ได้ 401 (rules ทำงาน) |
 | UART loopback | `pio run -e loopback` ต่อ GPIO17→18 | _(กรอกผลหลังทดสอบบนบอร์ด)_ |
 | ESP32 → Firebase | พิมพ์ `STATE/START/TURN/END` ใน Serial Monitor แล้วดูใน Firebase console | _(กรอก)_ |
 | เว็บ → ESP32 | บันทึก Setup / กด Pause บนเว็บ แล้วดู `CFG`/`CMD` ใน log | _(กรอก)_ |
