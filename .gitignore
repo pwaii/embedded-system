@@ -20,6 +20,7 @@ web/.firebase/
 
 # host builds
 common/test_proto
+common/test_proto.exe
 __pycache__/
 .DS_Store
 
@@ -27,3 +28,9 @@ __pycache__/
 esp32/test_host/test_bridge
 esp32/test_host/test_bridge.exe
 esp32/test_host/*.o
+
+# stm32 host unit tests
+stm32/tests/test_game
+stm32/tests/test_game.exe
+stm32/tests/test_firmware
+stm32/tests/test_firmware.exe

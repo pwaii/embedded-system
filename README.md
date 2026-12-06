@@ -40,6 +40,21 @@ python3 tools/fake_device.py --stdout --auto --speed 5    # watch a simulated ga
 python3 tools/fake_device.py --firebase <DB_URL> --api-key <WEB_API_KEY> --auto   # feed the web dashboard
 ```
 
+## Tests
+
+All automated tests run on a PC; no board needed. GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
+runs them on every pull request and on every push to `main`, so check for the green tick before merging.
+
+```bash
+make -C common test                                 # shared UART protocol
+make -C stm32/tests test                            # STM32 game rules + firmware
+make -C esp32/test_host test                        # ESP32 bridge + offline queue
+python3 -m unittest tools.tests.test_fake_device    # simulator (run from the repo root)
+cd web && npm test                                  # web logic
+```
+
+Hardware tests (things you do with the board in your hands) are in [docs/test-checklist.md](docs/test-checklist.md).
+
 ## Team
 
 | Role | Member | Owns |

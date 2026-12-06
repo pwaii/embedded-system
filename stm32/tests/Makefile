@@ -16,6 +16,6 @@ test_firmware: test_firmware.c $(FIRMWARE_SOURCES) $(wildcard ../bringup/Inc/*.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ test_firmware.c $(FIRMWARE_SOURCES)
 
 clean:
-	rm -f test_game test_firmware
+	rm -f test_game test_firmware test_game.exe test_firmware.exe
 
 .PHONY: test clean
