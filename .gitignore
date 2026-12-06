@@ -20,6 +20,7 @@ web/.firebase/
 
 # host builds
 common/test_proto
+common/test_proto.exe
 __pycache__/
 .DS_Store
 
