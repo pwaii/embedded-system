@@ -38,5 +38,5 @@ Run top to bottom before every gate and the demo. Record date + result; anything
 **2026-12-07**
 - Fixed: the ESP32 waited for a body after Firebase's `204 No Content` reply, so each write took about a minute and the web showed "offline" (`b602a5c`).
 - Fixed: the rules published in Firebase were older than `firebase/database.rules.json` and rejected `NEXT`. Republished.
-- Open: `fw.stm` stays empty in `/device/status` after the Nucleo reboots, so the ESP32 never receives `HELLO,STM`. To check, open the ESP32 monitor, press RST on the Nucleo and look for `<- STM HELLO,STM,...`.
+- Fixed: after a Nucleo reset the ESP32 lost `HELLO,STM`, so `fw.stm` stayed empty and the box did not get the web config again. PA9 floats during reset and the ESP32 read the low line as a `0x00` byte, which emptied the next line. The ESP32 now enables the GPIO18 pull-up and ignores control bytes. After the fix, RST on the Nucleo gives `HELLO,STM,1.1`, `fw.stm: "1.1"`, and `CFG,4,20` → `ACK,CFG` (box back to READY 4/20).
 - Unfinished games in the DB: `94199303` (Nucleo reset mid-game), `f9679be0`, `9f4d9a15`, `8b3a1f80` (older), `9f03c2aa` (typed by hand).

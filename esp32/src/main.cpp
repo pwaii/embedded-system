@@ -187,6 +187,8 @@ void setup()
 
     LINK.setRxBufferSize(LINK_RX_BUFFER);
     LINK.begin(LINK_BAUD, SERIAL_8N1, LINK_RX_PIN, LINK_TX_PIN);
+    // Hold RX idle-high while the STM32 is in reset and PA9 floats; a low line reads as 0x00.
+    gpio_pullup_en((gpio_num_t)LINK_RX_PIN);
 
     g.lock = xSemaphoreCreateMutex();
     g.uart_tx = xQueueCreate(16, sizeof(LineBuf));
@@ -210,7 +212,14 @@ void loop()
     static uint32_t last_hb = 0;
 
     while (LINK.available()) {
-        if (proto_rx_push(&rx_link, (char)LINK.read())) handle_line(rx_link.buf, "STM");
+        char c = (char)LINK.read();
+        // Noise while the STM32 resets arrives as control bytes. A leading 0x00 would end the
+        // C string early, so the line after it (HELLO,STM at boot) looked empty and was dropped.
+        if ((unsigned char)c < 0x20 && c != '\n' && c != '\r') {
+            Serial.printf("[link] ignored control byte 0x%02x from STM\n", (unsigned char)c);
+            continue;
+        }
+        if (proto_rx_push(&rx_link, c)) handle_line(rx_link.buf, "STM");
     }
     while (Serial.available()) {
         if (proto_rx_push(&rx_usb, (char)Serial.read())) {
