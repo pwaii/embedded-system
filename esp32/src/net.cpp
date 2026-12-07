@@ -201,7 +201,9 @@ static int rest(const char *method, const char *path, const char *body, String *
 
     int code = body ? http.sendRequest(method, (uint8_t *)body, strlen(body)) : http.sendRequest(method);
     if (code > 0) {
-        String r = http.getString();
+        // Firebase answers print=silent writes with 204 and no Content-Length on a keep-alive
+        // connection: getString() would wait for a body until the server closes the socket.
+        String r = code == HTTP_CODE_NO_CONTENT ? String() : http.getString();
         if (resp) *resp = r;
         if (etag_out) *etag_out = http.header("ETag");
         if (code == 401 && (r.indexOf("expired") >= 0 || r.indexOf("invalid") >= 0 || r.indexOf("Invalid") >= 0)) {
